@@ -1,0 +1,38 @@
+DIGEST 2e2cdd4acb37bfa8b0b303391945f156
+Fbasics
+ind 14:16 <> day
+constr 30:35 <> monday
+constr 39:45 <> tuesday
+constr 49:57 <> wednesday
+constr 61:68 <> thursday
+constr 72:77 <> friday
+constr 81:88 <> saturday
+constr 92:97 <> sunday
+scheme 14:16 <> day_rect
+scheme 14:16 <> day_ind
+scheme 14:16 <> day_rec
+scheme 14:16 <> day_sind
+def 114:129 <> next_working_day
+R134:136 basics <> day ind
+binder 132:132 <> d:3
+R141:143 basics <> day ind
+R156:156 basics <> d:3 var
+R167:172 basics <> monday constr
+R177:183 basics <> tuesday constr
+R189:195 basics <> tuesday constr
+R200:208 basics <> wednesday constr
+R214:222 basics <> wednesday constr
+R227:234 basics <> thursday constr
+R240:247 basics <> thursday constr
+R252:257 basics <> friday constr
+R263:268 basics <> friday constr
+R273:280 basics <> saturday constr
+R286:293 basics <> saturday constr
+R298:303 basics <> sunday constr
+R309:314 basics <> sunday constr
+R319:324 basics <> monday constr
+R344:359 basics <> next_working_day def
+R361:366 basics <> friday constr
+R380:395 basics <> next_working_day def
+R398:413 basics <> next_working_day def
+R415:422 basics <> saturday constr
