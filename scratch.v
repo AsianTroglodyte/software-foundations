@@ -88,13 +88,12 @@ Definition pred (n:nat) : nat :=
   | O => O
   | S n' => n'
   end .
+
 End NatPlayground .
 
 
 
-
-
-Check (S (S (S (S 0)))).
+Check (S (S (S (S O)))).
 (* ===> 4 : nat *)
 
 Definition minustwo (n:nat) : nat :=
@@ -141,10 +140,12 @@ Fixpoint plus (n:nat)(m:nat) : nat :=
 Compute (plus 3 2).
 (* ===> 5 : nat *)
 
-
 Fixpoint mult (n m : nat) : nat :=
   match n with
   | O => O
   | S n' => plus m (mult n' m)
   end .
+
+Compute (plus 3 3).
+
 End NatPlayground2.

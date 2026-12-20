@@ -48,29 +48,98 @@ Proof. simpl. reflexivity. Qed.
 
 
 (* Exercise: 1 star, standard (factorial) *)
-Module NatPlayground .
-Inductive nat : Type :=
-  | O
-  | S (n : nat).
 
-Check (S(S(S(S O)))).
+(* Module NatPlayground . *)
+(*   Inductive nat : Type := *)
+(*   | O *)
+(*   | S (n : nat). *)
+
+(* Definition pred (n:nat) : nat := *)
+(*   match n with *)
+(*   | O => O *)
+(*   | S n' => n' *)
+(*   end . *)
+
+(* End NatPlayground . *)
+
+
+
+
+
+
 (* ===> 4 : nat *)
-Fixpoint add (m n : nat) : nat :=
+(* Inductive nat : Type := *)
+(*   | O *)
+(*   | S (n : nat). *)
+
+Fixpoint plus (m n : nat) : nat :=
   match m with
   | O => n
-  | S (m') => S (add m' n)
+  | S (m') => S (plus m' n)
   end.
 
+Notation "m + n" := (plus m n)
+                      (at level 50, left associativity).
+Compute 1 + 2.
 
-Check (add (S (S O)) (S O)).
+Fixpoint mult (m n : nat) : nat :=
+  match m with
+  | O => O
+  | S (m') => plus n (mult m' n)
+  end.
 
+Notation "m * n" := (mult m n)
+                      (at level 40, left associativity).
 
-(* FixedPoint factorial (n:nat): nat := *)
-(*   match n with *)
-(*   | O => 1 *)
-(*       | S () *)
+Compute 2 * 5.
 
+Fixpoint factorial (n:nat): nat :=
+  match n with
+  | O => 1
+  | S (n') => mult n (factorial n')
+  end.
+
+Notation "n !" := (factorial n).
+Compute 5!.
+
+Example test_factorial1: (factorial 3) = 6.
+Proof. simpl. reflexivity. Qed.
+
+Example test_factorial2: (factorial 5) = (mult 10 12).
+Proof. simpl. reflexivity. Qed.
+
+Fixpoint eqb (n m : nat) : bool :=
+  match n with
+  | O => match m with
+        | O => true
+        | S m' => false
+        end
+  | S n' => match m with
+           | O => false
+           | S m' => eqb n' m'
+           end
+  end.
+
+(*less than or equal*)
+Fixpoint leb (n m : nat) : bool :=
+  match n with
+  | O => true
+  | S n' =>
+      match m with
+      | O => false
+      | S m' => leb n' m'
+      end
+  end.
+
+Example test_leb1: leb 2 2 = true.
+Proof. simpl. reflexivity. Qed.
+
+Example test_leb2: leb 2 4 = true.
+Proof. simpl. reflexivity. Qed.
+
+Example test_leb3: leb 4 2 = false.
+Proof. simpl. reflexivity. Qed.
+
+(* Notation "x =? y" *)
 
 (* Exercise: 1 star, standard (ltb) *)
-
-End NatPlayground.
