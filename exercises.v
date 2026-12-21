@@ -208,3 +208,11 @@ Proof.
   simpl.
   reflexivity.
 Qed.
+
+
+Theorem andb_true_elim2 : forall b c : bool,
+    andb b c = true -> c = true.
+Proof.
+  intros b c.
+  intros H.
+Admitted.

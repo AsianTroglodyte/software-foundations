@@ -265,9 +265,3 @@ Proof.
       - reflexivity.
       - reflexivity. }
 Qed.
-
-
-Theorem andb_true_elim2 : forall b c : bool,
-    andb b c = true -> c = true.
-Proof.
-(* FILL IN HERE *) Admitted.
