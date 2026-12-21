@@ -203,16 +203,31 @@ Theorem mult_n_1 : forall p : nat,
     p * 1 = p.
 Proof.
   intros p.
-  (* rewrite <- mult_n_Sm. *)
-  (* rewrite <- mult_n_O. *)
+  rewrite <- mult_n_Sm.
+  rewrite <- mult_n_O.
   simpl.
   reflexivity.
 Qed.
 
 
+(* Exercise 2 star, standard (andb_true_elim2) *)
 Theorem andb_true_elim2 : forall b c : bool,
     andb b c = true -> c = true.
 Proof.
   intros b c.
   intros H.
-Admitted.
+  simpl.
+  destruct b eqn: Eb.
+  simpl in H.
+  { destruct c eqn: Ec.
+    + reflexivity.
+    + rewrite -> H.
+      reflexivity.}
+  simpl in H.
+  { destruct c eqn: Ec.
+    + reflexivity.
+    + rewrite -> H.
+      reflexivity.}
+Qed.
+
+(* Theorem plus_1_neq_0' : for  *)
