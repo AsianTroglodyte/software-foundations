@@ -230,4 +230,16 @@ Proof.
       reflexivity.}
 Qed.
 
-(* Theorem plus_1_neq_0' : for  *)
+
+(* Exercise: 1 star, standard (zero_nbeq_plus_1) *)
+Theorem zero_nbeq_plus_1 : forall n : nat,
+    0 =? (n + 1) = false.
+Proof.
+  intros n.
+  destruct n eqn: En.
+  + simpl.
+    reflexivity.
+  + simpl.
+    reflexivity.
+Qed.
+
