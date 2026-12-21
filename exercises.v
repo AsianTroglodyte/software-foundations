@@ -8,6 +8,7 @@ Definition negb (b:bool) : bool :=
 
 Notation "~ bruh" := (negb bruh) .
 
+(*Exercise: 1 star, standard (nandb)*)
 Definition nandb (b1:bool) (b2:bool) : bool :=
   if b1 then ~b2
   else true .
@@ -30,9 +31,10 @@ Definition andb (b1:bool) (b2:bool) : bool :=
 
 Notation "x && y" := (andb x y).
 
+
+(*Exercise: 1 star, standard (andb3)*)
 Definition andb3 (b1:bool) (b2:bool) (b3:bool): bool :=
   b1 && b2 && b3.
-
 
 Example test_andb31: (andb3 true true true) = true.
 Proof. simpl. reflexivity. Qed.
@@ -47,31 +49,15 @@ Example test_andb34: (andb3 true true false) = false.
 Proof. simpl. reflexivity. Qed.
 
 
+
+
+
+
+
+
+
+
 (* Exercise: 1 star, standard (factorial) *)
-
-(* Module NatPlayground . *)
-(*   Inductive nat : Type := *)
-(*   | O *)
-(*   | S (n : nat). *)
-
-(* Definition pred (n:nat) : nat := *)
-(*   match n with *)
-(*   | O => O *)
-(*   | S n' => n' *)
-(*   end . *)
-
-(* End NatPlayground . *)
-
-
-
-
-
-
-(* ===> 4 : nat *)
-(* Inductive nat : Type := *)
-(*   | O *)
-(*   | S (n : nat). *)
-
 Fixpoint plus (m n : nat) : nat :=
   match m with
   | O => n
@@ -173,3 +159,52 @@ Proof. simpl. reflexivity. Qed.
 
 Example test_ltb3: (ltb 4 2) = false.
 Proof. simpl. reflexivity. Qed.
+
+
+
+
+
+
+(*Proof by rewriting*)
+
+(* Exercise 1 star, standard (plus_id_exercise) *)
+Theorem plus_id_exercise : forall n m o : nat,
+    n = m ->
+    m = o ->
+    n + m = m + o.
+
+Proof.
+  intros n m o.
+  intros H1.
+  intros H2.
+  rewrite -> H1.
+  rewrite <- H2.
+  reflexivity.
+Qed.
+
+Check mult_n_O.
+(* ===> forall n : nat, 0 = n * 0 *)
+Check mult_n_Sm.
+(* ===> forall n m : nat, n * m + n = n * S m *)
+
+Theorem mult_n_0_m_0 : forall p q : nat,
+    (p * 0) + (q * 0) = 0.
+Proof.
+  intros p q.
+  rewrite <- mult_n_O.
+  rewrite <- mult_n_O.
+  reflexivity. Qed.
+
+
+
+
+(* Exercise 1 star, standard (mult_n_1) *)
+Theorem mult_n_1 : forall p : nat,
+    p * 1 = p.
+Proof.
+  intros p.
+  (* rewrite <- mult_n_Sm. *)
+  (* rewrite <- mult_n_O. *)
+  simpl.
+  reflexivity.
+Qed.

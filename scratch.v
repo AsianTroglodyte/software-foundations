@@ -93,6 +93,7 @@ End NatPlayground .
 
 
 
+
 Check (S (S (S (S O)))).
 (* ===> 4 : nat *)
 
@@ -146,6 +147,127 @@ Fixpoint mult (n m : nat) : nat :=
   | S n' => plus m (mult n' m)
   end .
 
-Compute (plus 3 3).
+Compute (mult 3 3).
 
 End NatPlayground2.
+
+
+
+
+
+(* Proof by Simplification *)
+Example plus_1_1 : 1 + 1 = 2.
+Proof. simpl. reflexivity. Qed.
+
+Theorem plus_O_n : forall n:nat, 0 + n = n.
+Proof.
+  intros n. simpl. reflexivity. Qed.
+
+Theorem plus_O_n' : forall n:nat, 0 + n = n.
+Proof.
+  intros n. reflexivity. Qed.
+
+Theorem plus_O_n'' : forall n:nat, 0 + n = n.
+Proof.
+  intros m. reflexivity. Qed.
+
+Theorem plus_1_l : forall n:nat, 1 + n = S n.
+Proof.
+  intros n. simpl. reflexivity. Qed.
+
+Theorem mult_0_l : forall n:nat, 0 * n = 0.
+Proof.
+  intros n. simpl. reflexivity. Qed.
+
+
+
+(*Proof by rewriting*)
+Theorem plus_id_example : forall n m:nat,
+    n = m ->
+    n + n = m + m .
+
+Proof.
+  intros n m .
+  intros H.
+  rewrite -> H.
+  reflexivity. Qed.
+
+
+Fixpoint eqb (n m : nat) : bool :=
+  match n with
+  | O => match m with
+        | O => true
+        | S m' => false
+        end
+  | S n' => match m with
+           | O => false
+           | S m' => eqb n' m'
+           end
+  end.
+
+
+Notation "x =? y" := (eqb x y) (at level 70) : nat_scope.
+
+(*Proof by Case Analysis*)
+Theorem plus_1_neq_0 : forall n : nat,
+    (n + 1) =? 0 = false.
+Proof.
+  intros n. destruct n as [| n'] eqn:E.
+  - reflexivity.
+  - reflexivity. Qed.
+
+Theorem negb_involutive : forall b : bool,
+    negb (negb b) = b.
+Proof.
+  intros b. destruct b eqn:E.
+  - reflexivity.
+  - reflexivity. Qed.
+
+
+Theorem andb_commutative : forall b c, andb b c = andb c b.
+Proof.
+  intros b c. destruct b eqn:Eb.
+  - destruct c eqn:Ec.
+    + reflexivity.
+    + reflexivity.
+  - destruct c eqn:Ec.
+    + reflexivity.
+    + reflexivity.
+Qed.
+
+Theorem andb_commutative' : forall b c, andb b c = andb c b.
+Proof.
+  intros b c. destruct b eqn:Eb.
+  { destruct c eqn:Ec.
+    { reflexivity.}
+    { reflexivity.} }
+  { destruct c eqn:Ec.
+    { reflexivity.}
+    { reflexivity.} }
+Qed.
+
+Theorem andb3_exchange :
+  ∀ b c d, andb (andb b c) d = andb (andb b d) c.
+Proof.
+  intros b c d. destruct b eqn:Eb.
+  - destruct c eqn:Ec.
+    { destruct d eqn:Ed.
+      - reflexivity.
+      - reflexivity. }
+    { destruct d eqn:Ed.
+      - reflexivity.
+      - reflexivity. }
+  - destruct c eqn:Ec.
+    { destruct d eqn:Ed.
+      - reflexivity.
+      - reflexivity. }
+    { destruct d eqn:Ed.
+      - reflexivity.
+      - reflexivity. }
+Qed.
+
+
+Theorem andb_true_elim2 : forall b c : bool,
+    andb b c = true -> c = true.
+Proof.
+(* FILL IN HERE *) Admitted.
