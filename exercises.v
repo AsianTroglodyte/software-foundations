@@ -243,3 +243,233 @@ Proof.
     reflexivity.
 Qed.
 
+(* Fixpoint plus_auxiliary (n m i: nat) : nat := *)
+(*   if eqb n i then *)
+(*     m *)
+(*   else *)
+(*     S (plus_auxiliary n m (S i)). *)
+
+(* Fixpoints and Structural Recursion (Optional) *)
+(* Fixpoint plus' (n m : nat) : nat := *)
+(*   plus_auxiliary n m O *)
+
+(* Compute plus' (S O) (S (S O)). *)
+
+(* Course Late Policies, Formalized *)
+
+
+
+(* Warmups *)
+(* Exercise: 1 star, standard (identity_fn_applied_twice) *)
+Theorem identity_fn_applid_twice :
+  forall (f : bool -> bool),
+    (forall (x : bool), f x = x) ->
+    forall (b : bool), f (f b) = b.
+Proof.
+  intros f H b.
+  rewrite H.
+  rewrite H.
+  reflexivity.
+Qed.
+
+
+(* Exercise: 1 star, standard (negation_fn_applied_twice) *)
+Theorem negb_involutive : forall b : bool,
+    negb (negb b) = b.
+Proof.
+  intros b. destruct b eqn:E.
+  - reflexivity.
+  - reflexivity. Qed.
+
+Theorem negation_fn_applied_twice :
+  forall (f : bool -> bool),
+    (forall (x : bool), f x = negb x) ->
+    forall (b : bool), f (f b) = b.
+Proof.
+  intros f H b.
+  rewrite H.
+  rewrite H.
+  rewrite negb_involutive.
+  reflexivity.
+Qed.
+
+
+(* Exercise: 3 stars, standard, optional (andb_eq_orb) *)
+Definition orb (b1:bool) (b2:bool) : bool :=
+  match b1 with
+  | true => true
+  | false =>  b2
+  end.
+
+
+Theorem andb_eq_orb:
+  forall (b c : bool),
+    (andb b c = orb b c) ->
+    b = c.
+Proof.
+  intros b c H.
+  destruct b as [|] eqn:E.
+  - simpl in H.
+    rewrite H.
+    reflexivity.
+  - simpl in H.
+    rewrite H.
+    reflexivity.
+Qed.
+
+
+
+
+
+Module LateDays.
+
+  Inductive letter : Type :=
+  | A | B | C | D | F.
+
+  Inductive modifier : Type :=
+  | Plus | Natural | Minus.
+
+  Inductive grade : Type :=
+    Grade (l:letter) (m:modifier).
+
+  Inductive comparison : Type :=
+  | Eq  (* "equal" *)
+  | Lt  (* "less then " *)
+  | Gt. (* "less then " *)
+
+  Definition letter_comparison (l1 l2 : letter) :
+    comparison :=
+      match l1, l2 with
+      | A, A => Eq
+      | A, _ => Gt
+      | B, A => Lt
+      | B, B => Eq
+      | B, _ => Gt
+      | C, (A | B) => Lt
+      | C, C => Eq
+      | C, _ => Gt
+      | D, (A | B | C) => Lt
+      | D, D => Eq
+      | D, _ => Gt
+      | F, (A | B | C | D) => Lt
+      | F, F => Eq
+      end.
+
+  Compute letter_comparison B A. (*LT*)
+
+  Compute letter_comparison D D. (*Eq*)
+
+  Compute letter_comparison B F. (*Gt*)
+
+  (* Exercise: 1 star, standard (letter_comparison) *)
+  Theorem letter_comparison_Eq :
+    forall l, letter_comparison l l = Eq.
+  Proof.
+    intros l.
+    destruct l as [| | | |] eqn:E.
+    - simpl.
+      reflexivity.
+    - simpl.
+      reflexivity.
+    - simpl.
+      reflexivity.
+    - simpl.
+      reflexivity.
+    - simpl.
+      reflexivity.
+  Qed.
+
+  Definition modifier_comparison (m1 m2 : modifier)
+    : comparison :=
+    match m1, m2 with
+    | Plus, Plus => Eq
+    | Plus , _ => Gt
+    | Natural, Plus => Lt
+    | Natural, Natural => Eq
+    | Natural, _ => Eq
+    | Minus, (Plus | Natural) => Lt
+    | Minus, Minus => Eq
+    end.
+
+  (* Exercise: 2 stars, standard (grade_comparison) *)
+  Definition grade_comparison (g1 g2 : grade) : comparison :=
+    match g1, g2 with
+    | Grade l1 m1, Grade l2 m2 =>
+        match (letter_comparison l1 l2) with
+        | Gt => Gt
+        | Lt => Lt
+        | Eq =>
+            match (modifier_comparison m1 m2) with
+            | Gt => Gt
+            | Lt => Lt
+            | Eq => Eq
+            end
+        end
+    end.
+
+  Example test_grade_comparison1 :
+    (grade_comparison (Grade A Minus) (Grade B Plus)) = Gt.
+  Proof. simpl. reflexivity. Qed.
+
+  Example test_grade_comparison2 :
+    (grade_comparison (Grade A Minus) (Grade A Plus)) = Lt.
+  Proof. simpl. reflexivity. Qed.
+
+  Example test_grade_comparison3 :
+    (grade_comparison (Grade F Plus) (Grade F Plus)) = Eq.
+  Proof. simpl. reflexivity. Qed.
+
+  Example test_grade_comparison4 :
+    (grade_comparison (Grade B Minus) (Grade C Plus)) = Gt.
+  Proof. simpl. reflexivity. Qed.
+
+  Definition lower_letter (l : letter) : letter :=
+    match l with
+    | A => B
+    | B => C
+    | C => D
+    | D => F
+    | F => F (* Can't go lower than F!*)
+    end.
+
+  (* Exercise: 2 stars, standard (lower_letter_lowers) *)
+  Theorem lower_letter_lowers:
+    forall (l : letter),
+      letter_comparison F l = Lt ->
+      letter_comparison (lower_letter l) l = Lt.
+  Proof.
+    intros l H.
+    destruct l.
+    - simpl.
+      reflexivity.
+    - simpl.
+      reflexivity.
+    - simpl.
+      reflexivity.
+    - simpl.
+      reflexivity.
+    - simpl.
+      simpl in H.
+      rewrite H.
+      reflexivity.
+  Qed.
+
+
+  (* Exercise: 2 stars, standard (lower_grade) *)
+  Definition lower_grade (g : grade) : grade :=
+    match g with
+    | Grade l m =>
+        match l, m with
+        | _, Minus => Grade (lower_letter l) Plus
+        | _, Natural => Grade (lower_letter l) Minus
+        | _, Plus => Grade (lower_letter l) Natural
+        end
+    end.
+
+    Example lower_grade_F_Natural :
+      lower_grade (Grade F Natural) = (Grade F Minus).
+    Proof.
+      simpl. reflexivity. Qed.
+
+
+End LateDays.

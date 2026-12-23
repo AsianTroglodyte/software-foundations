@@ -12,6 +12,18 @@ Definition nandb (b1:bool) (b2:bool) : bool :=
   if b1 then ~b2
   else true .
 
+Definition orb (b1:bool) (b2:bool) : bool :=
+  match b1 with
+  | true ⇒ true
+  | false ⇒ b2
+  end.
+
+Definition andb (b1:bool) (b2:bool) : bool :=
+  match b1 with
+  if b1 then b2
+  else false
+  end.
+
 Check true.
 (* ===> true : bool  *)
 
