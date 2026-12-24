@@ -1,6 +1,16 @@
-*.vo *.vos *.vok *.vio *.glob
-.*.aux .*.d *.v.d
-.*.cache *.cache
-Makefile.rocq* Makefile.coq* CoqMakefile*
+lf/
+*.vo
+*.vos
+*.vok
+*.vio
+*.glob
+.*.aux
+.*.d
+*.v.d
+.*.cache
+*.cache
+Makefile.rocq*
+Makefile.coq*
+CoqMakefile*
 _build/
 *~
