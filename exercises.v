@@ -407,6 +407,7 @@ Module LateDays.
         end
     end.
 
+
   Example test_grade_comparison1 :
     (grade_comparison (Grade A Minus) (Grade B Plus)) = Gt.
   Proof. simpl. reflexivity. Qed.
@@ -459,17 +460,120 @@ Module LateDays.
   Definition lower_grade (g : grade) : grade :=
     match g with
     | Grade l m =>
-        match l, m with
-        | _, Minus => Grade (lower_letter l) Plus
-        | _, Natural => Grade (lower_letter l) Minus
-        | _, Plus => Grade (lower_letter l) Natural
+        match m with
+        | Minus =>
+            match l with
+            | F => Grade F Minus
+            | _ => Grade (lower_letter l) Plus
+            end
+        | Natural => Grade l Minus
+        | Plus => Grade l Natural
         end
     end.
 
-    Example lower_grade_F_Natural :
-      lower_grade (Grade F Natural) = (Grade F Minus).
+  Example lower_grade_A_Plus :
+    lower_grade (Grade A Plus) = (Grade A Natural).
+  Proof.
+    simpl. reflexivity. Qed.
+
+  Example lower_grade_A_Natural :
+    lower_grade (Grade A Natural) = (Grade A Minus).
+  Proof.
+    simpl. reflexivity. Qed.
+
+  Example lower_grade_A_Minus :
+    lower_grade (Grade A Minus) = (Grade B Plus).
+  Proof.
+    simpl. reflexivity. Qed.
+
+  Example lower_grade_B_Plus :
+    lower_grade (Grade B Plus) = (Grade B Natural).
+  Proof.
+    simpl. reflexivity. Qed.
+
+  Example lower_grade_F_Natural :
+    lower_grade (Grade F Natural) = (Grade F Minus).
+  Proof.
+    simpl. reflexivity. Qed.
+
+  Example lower_grade_twice :
+    lower_grade (lower_grade (Grade B Minus)) = (Grade C Natural).
+  Proof.
+    simpl. reflexivity. Qed.
+
+  Example lower_grade_thrice :
+    lower_grade (lower_grade (lower_grade (Grade B Minus))) = (Grade C Minus).
+  Proof.
+    simpl. reflexivity. Qed.
+
+  Theorem lower_grade_F_Minus : lower_grade (Grade F Minus) = (Grade F Minus).
+  Proof.
+    simpl. reflexivity. Qed.
+
+  Theorem lower_grade_lowers :
+    forall (g : grade),
+      grade_comparison (Grade F Minus) g = Lt ->
+      grade_comparison (lower_grade g) g = Lt.
+  Proof.
+    intros g H.
+    destruct g as [l m].
+    destruct m.
+    - simpl.
+      rewrite letter_comparison_Eq.
+      reflexivity.
+    - simpl.
+      rewrite letter_comparison_Eq.
+      reflexivity.
+    - { destruct l.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - rewrite lower_grade_F_Minus.
+          rewrite H.
+          reflexivity. }
+  Qed.
+
+
+  Definition apply_late_policy (late_days : nat) (g : grade) : grade :=
+    if late_days <? 9 then g
+    else if late_days <? 17 then lower_grade g
+         else if late_days <? 21 then lower_grade (lower_grade g)
+              else lower_grade (lower_grade (lower_grade g)).
+
+
+  Theorem apply_late_policy_unfold :
+    forall (late_days : nat) (g : grade),
+      (apply_late_policy late_days g)
+      =
+        (if late_days <? 9 then g else
+           if late_days <? 17 then lower_grade g
+           else if late_days <? 21 then lower_grade (lower_grade g)
+                else lower_grade (lower_grade (lower_grade g))).
+  Proof.
+    intros. reflexivity.
+  Qed.
+
+  
+  Theorem no_penalty_for_mostly_on_time :
+    forall (late_days : nat) (g : grade),
+      (late_days <? 9 = true) ->
+      apply_late_policy late_days g = g.
+  Proof.
+    intros late_days g H.
+    rewrite apply_late_policy_unfold.
+    rewrite -> H.
+    reflexivity.
+  Qed.
+
+
+    Theorem grade_lowered_once :
+      forall (late_days : nat) (g : grade),
+        (late_days <? 9 = false) ->
+        (late_days <? 17 = true) ->
+        (apply_late_policy late_days g) = (lower_grade g).
     Proof.
-      simpl. reflexivity. Qed.
+    Admitted.
 
 
 End LateDays.
