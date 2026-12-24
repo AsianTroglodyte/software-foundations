@@ -567,13 +567,65 @@ Module LateDays.
   Qed.
 
 
-    Theorem grade_lowered_once :
-      forall (late_days : nat) (g : grade),
-        (late_days <? 9 = false) ->
-        (late_days <? 17 = true) ->
-        (apply_late_policy late_days g) = (lower_grade g).
-    Proof.
-    Admitted.
+  (* Exercise: 2 stars, standard (graded_lowered_once) *)
+  Theorem grade_lowered_once :
+    forall (late_days : nat) (g : grade),
+      (late_days <? 9 = false) ->
+      (late_days <? 17 = true) ->
+      (apply_late_policy late_days g) = (lower_grade g).
+  Proof.
+    intros late_days g H1 H2.
+    rewrite apply_late_policy_unfold.
+    rewrite -> H1.
+    rewrite -> H2.
+    reflexivity.
+  Qed.
 
+  (* Binary Numerals *)
+
+  Inductive bin : Type :=
+  | Z
+  | B0 (n : bin)
+  | B1 (n : bin).
+
+  Fixpoint incr (m:bin) : bin :=
+    match m with
+    | B0 n' => B1 (n')
+    | B1 n' => B0 (incr n')
+    | Z => (B1 Z)
+    end.
+
+  Compute  (incr (incr (incr (B1 Z)))).
+
+  Fixpoint bin_to_nat (m:bin) : nat :=
+    match m with
+    | B0 m' => (0 + (2 * (bin_to_nat m')))
+    | B1 m' => (1 + (2 * (bin_to_nat m')))
+    | Z => 0
+    end.
+
+  Example test_bin_incr1 : (incr (B1 Z)) = B0 (B1 Z).
+  intros. simpl. reflexivity. Qed.
+
+  Example test_bin_incr2 : (incr (B0 (B1 Z))) = B1 (B1 Z).
+  intros. simpl. reflexivity. Qed.
+
+  Example test_bin_incr3 : (incr (B1 (B1 Z))) = B0 (B0 (B1 Z)).
+  intros. simpl. reflexivity. Qed.
+
+  Example test_bin_incr4 : bin_to_nat (B0 (B1 Z)) = 2.
+  intros. simpl. reflexivity. Qed.
+
+  Example test_bin_incr5 :
+    bin_to_nat (incr (B1 Z)) = 1 + bin_to_nat (B1 Z).
+  intros. simpl. reflexivity. Qed.
+
+  Example test_bin_incr6 :
+    bin_to_nat (incr (incr (B1 Z))) = 2 + bin_to_nat (B1 Z).
+  intros. simpl. reflexivity. Qed.
+
+  Example test_bin_incr7 :
+    bin_to_nat (B0 (B0 (B0 (B1 Z)))) = 8.
+  intros. simpl. reflexivity. Qed.
 
 End LateDays.
