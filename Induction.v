@@ -558,8 +558,29 @@ Definition manual_grade_for_add_comm_informal : option (nat*string) := None.
 
     Theorem: [(n =? n) = true] for any [n].
 
+    Proof: By induction on n.
+    - First, suppose n = 0. We must show that
+      [(0 =? 0) = true] for any [0]
+      This is trivially true as we can just simplify the equation.
+    - Next, suppose n=Sn', where
+      [(n' =? n') = true] for any [n']
+      Of course, we assume that this is true
+      We must then show that the following is true.
+      [(S n' =? S n') = true] for any [S n']
+      let's take into account the definition of =? or eqb. when
+      =? or eqb encounters to nonzero numbers we end up matching the
+      evaluating to the following function: (n' =? n')
+      we can then rewrite/plug in the Inductive hypothesis in resulting
+      in the following transition.
+       - [(S n' =? S n') = true]
+       apply eqb transformation
+       - [(n' =? n') = true]
+       rewrite/plug inductive hypothsis
+       [true = true]
+       our goal/theorem is then true via the induction hypothesis Qed.
     Proof: (* FILL IN HERE *)
-*)
+ *)
+
 
 (* Do not modify the following line: *)
 Definition manual_grade_for_eqb_refl_informal : option (nat*string) := None.
@@ -573,10 +594,19 @@ Definition manual_grade_for_eqb_refl_informal : option (nat*string) := None.
     Use [replace] to help prove [add_shuffle3].  You don't need to
     use induction yet. *)
 
+
+(* n + (m + p) = (n + m) + p. *)
 Theorem add_shuffle3 : forall n m p : nat,
   n + (m + p) = m + (n + p).
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros n m p.
+  rewrite add_assoc.
+  rewrite add_assoc.
+  replace (n + m) with (m + n).
+  - reflexivity.
+  - rewrite add_comm.
+    reflexivity.
+Qed.
 
 (** Now prove commutativity of multiplication.  You will probably want
     to look for (or define and prove) a "helper" theorem to be used in
@@ -585,7 +615,27 @@ Proof.
 Theorem mul_comm : forall m n : nat,
   m * n = n * m.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  induction m as [| m' IHm'].
+  - intros n.
+    simpl.
+    rewrite mul_0_r.
+    reflexivity.
+  - intros n.
+    simpl.
+    replace (n * S m') with (n * m' + n).
+    +
+      rewrite <- IHm'.
+      rewrite add_comm.
+      reflexivity.
+    + induction n as [| n' IHn'].
+      * reflexivity.
+      * simpl.
+        rewrite <- IHn'.
+        rewrite <- plus_n_Sm.
+        rewrite add_assoc.
+        reflexivity.
+Qed.
+
 (** [] *)
 
 (** **** Exercise: 3 stars, standard, optional (more_exercises)
@@ -598,15 +648,34 @@ Proof.
     to turn in your piece of paper; this is just to encourage you to
     reflect before you hack!) *)
 
+(* Fixpoint leb (n m : nat) : bool := *)
+(*   match n with *)
+(*   | O => true *)
+(*   | S n' => *)
+(*       match m with *)
+(*       | O => false *)
+(*       | S m' => leb n' m' *)
+(*       end *)
+(*   end *)
+
 Theorem leb_refl : forall n:nat,
   (n <=? n) = true.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros n.
+  induction n as [| n' IHn'].
+  { reflexivity. }
+  { simpl.
+    rewrite IHn'.
+    reflexivity. }
+Qed.
 
 Theorem zero_neqb_S : forall n:nat,
   0 =? (S n) = false.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros n.
+  simpl.
+  reflexivity.
+Qed.
 
 Theorem andb_false_r : forall b : bool,
   andb b false = false.
