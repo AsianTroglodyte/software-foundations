@@ -677,19 +677,39 @@ Proof.
   reflexivity.
 Qed.
 
+
 Theorem andb_false_r : forall b : bool,
   andb b false = false.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros b.
+  destruct b.
+  {reflexivity.}
+  {reflexivity.}
+Qed.
+
 
 Theorem S_neqb_0 : forall n:nat,
   (S n) =? 0 = false.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros n.
+  simpl.
+  reflexivity.
+Qed.
+
 
 Theorem mult_1_l : forall n:nat, 1 * n = n.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros n.
+  induction n as [| n' IHn'].
+  { simpl. reflexivity. }
+  { simpl.
+    rewrite add_comm.
+    simpl.
+    reflexivity. }
+Qed.
+(* Theorem plus_n_Sm : forall n m : nat, *)
+(*   S (n + m) = n + (S m) *)
+
 
 Theorem all3_spec : forall b c : bool,
   orb
@@ -698,12 +718,20 @@ Theorem all3_spec : forall b c : bool,
          (negb c))
   = true.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros b c.
+  destruct b as [| ].
+  { destruct c as [| ].
+    { simpl. reflexivity. }
+    { simpl. reflexivity. }}
+  { destruct c as [| ].
+    { simpl. reflexivity. }
+    { simpl. reflexivity. }}
+Qed.
 
 Theorem mult_plus_distr_r : forall n m p : nat,
   (n + m) * p = (n * p) + (m * p).
 Proof.
-  (* FILL IN HERE *) Admitted.
+Qed.
 
 Theorem mult_assoc : forall n m p : nat,
   n * (m * p) = (n * m) * p.
