@@ -648,16 +648,6 @@ Qed.
     to turn in your piece of paper; this is just to encourage you to
     reflect before you hack!) *)
 
-(* Fixpoint leb (n m : nat) : bool := *)
-(*   match n with *)
-(*   | O => true *)
-(*   | S n' => *)
-(*       match m with *)
-(*       | O => false *)
-(*       | S m' => leb n' m' *)
-(*       end *)
-(*   end *)
-
 Theorem leb_refl : forall n:nat,
   (n <=? n) = true.
 Proof.
@@ -731,12 +721,30 @@ Qed.
 Theorem mult_plus_distr_r : forall n m p : nat,
   (n + m) * p = (n * p) + (m * p).
 Proof.
+  intros n.
+  induction n as [| n' IHn'].
+  { simpl.
+    reflexivity.}
+  { intros m p.
+    simpl.
+    rewrite IHn'.
+    rewrite add_assoc.
+    reflexivity. }
 Qed.
 
 Theorem mult_assoc : forall n m p : nat,
   n * (m * p) = (n * m) * p.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros n m p.
+  induction n as [| n' IHn'].
+  { simpl.
+    reflexivity. }
+  { simpl.
+    rewrite mult_plus_distr_r.
+    rewrite IHn'.
+    reflexivity. }
+Qed.
+
 (** [] *)
 
 (* ################################################################# *)
@@ -754,11 +762,21 @@ Inductive bin : Type :=
     from [Basics].  That will make it possible for this file to
     be graded on its own. *)
 
-Fixpoint incr (m:bin) : bin
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Fixpoint incr (m:bin) : bin :=
+  match m with
+  | B0 m' => B1 (m')
+  | B1 m' => B0 (incr m')
+  | Z => (B1 Z)
+  end.
 
-Fixpoint bin_to_nat (m:bin) : nat
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+
+Fixpoint bin_to_nat (m:bin) : nat :=
+  match m with
+  | Z => 0
+  | B0 m' => (0 + (2 * (bin_to_nat m')))
+  | B1 m' => (1 + (2 * (bin_to_nat m')))
+  end.
+
 
 (** In [Basics], we did some unit testing of [bin_to_nat], but we
     didn't prove its correctness. Now we'll do so. *)
@@ -786,16 +804,28 @@ Fixpoint bin_to_nat (m:bin) : nat
 Theorem bin_to_nat_pres_incr : forall b : bin,
   bin_to_nat (incr b) = 1 + bin_to_nat b.
 Proof.
-  (* FILL IN HERE *) Admitted.
-
+  intros b.
+  induction b as [| |b' IHb'].
+  { simpl. reflexivity. }
+  { simpl. reflexivity. }
+  { simpl.
+    rewrite IHb'.
+    simpl.
+    rewrite <- plus_n_Sm.
+    reflexivity. }
+Qed.
 (** [] *)
 
 (** **** Exercise: 3 stars, standard (nat_bin_nat) *)
 
 (** Write a function to convert natural numbers to binary numbers. *)
 
-Fixpoint nat_to_bin (n:nat) : bin
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Fixpoint nat_to_bin (n:nat) : bin :=
+  match n with
+  | O => Z
+  | S (n') => (incr (nat_to_bin n'))
+  end.
+
 
 (** Prove that, if we start with any [nat], convert it to [bin], and
     convert it back, we get the same [nat] which we started with.
@@ -809,8 +839,18 @@ Fixpoint nat_to_bin (n:nat) : bin
 
 Theorem nat_bin_nat : forall n, bin_to_nat (nat_to_bin n) = n.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros n.
+  induction n as [| n' IHn'].
+  { simpl.
+    reflexivity. }
+  { simpl.
+    rewrite bin_to_nat_pres_incr.
+    rewrite IHn'.
+    simpl.
+    reflexivity. }
+Qed.
 
+(* bin_to_nat (incr b) = 1 + bin_to_nat b. *)
 (** [] *)
 
 (* ################################################################# *)
@@ -834,24 +874,40 @@ Abort.
 
 Lemma double_incr : forall n : nat, double (S n) = S (S (double n)).
 Proof.
-  (* FILL IN HERE *) Admitted.
-
+  intros n.
+  induction n as [| n IHn'].
+  { simpl. reflexivity. }
+  { simpl. reflexivity. }
+Qed.
 (** Now define a similar doubling function for [bin]. *)
 
-Definition double_bin (b:bin) : bin
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Definition double_bin (b:bin) : bin :=
+  match b with
+  | Z => Z
+  | B1 _ | B0 _ => (B0 b)
+  end.
+
+Compute double_bin (B1 (B0 (B1 Z))).
 
 (** Check that your function correctly doubles zero. *)
 
 Example double_bin_zero : double_bin Z = Z.
-(* FILL IN HERE *) Admitted.
+Proof.
+  simpl. reflexivity.
+Qed.
 
 (** Prove this lemma, which corresponds to [double_incr]. *)
 
 Lemma double_incr_bin : forall b,
     double_bin (incr b) = incr (incr (double_bin b)).
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros b.
+  simpl.
+  induction b as [| b' IHb' | b' IHb'].
+  { simpl. reflexivity. }
+  { simpl. reflexivity. }
+  { simpl. reflexivity. }
+Qed.
 
 (** [] *)
 
@@ -872,7 +928,24 @@ Abort.
     [double_bin] that might have failed to satisfy [double_bin_zero]
     yet otherwise seem correct. *)
 
-(* FILL IN HERE *)
+(* the following demonstrates things *)
+(*  2 in binary can be represented in two ways: *)
+(*  - (B0 (B1 (B0 (B0 Z)))) *)
+(*  - (B0 (B1 Z)) *)
+
+(* Notice that there can be leading 0s that occupy the most significant *)
+(* places in binary representation. these leading zeros do not contribute *)
+(* to the quantity of the actual number itself *)
+
+(* leading 0s are lost when translating bin to nat as nat only understands *)
+(* quantity and does not in any way preserve these leading zeroes *)
+(* nat to bin conversion ALWAYS avoid leading zeros and thus any leading zeros *)
+(* from the original binary representation are lost *)
+
+(* example. *)
+Compute (B0 (B1 (B0 (B0 Z)))).
+Compute (bin_to_nat (B0 (B1 (B0 (B0 Z))))).
+Compute (nat_to_bin (bin_to_nat (B0 (B1 (B0 (B0 Z)))))).
 
 (** To solve that problem, we can introduce a _normalization_ function
     that selects the simplest [bin] out of all the equivalent
@@ -889,9 +962,21 @@ Abort.
     end of the [bin] and _only_ processes each bit only once. Do not
     try to "look ahead" at future bits. *)
 
-Fixpoint normalize (b:bin) : bin
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Fixpoint normalize (b:bin) : bin :=
+  match b with
+  | Z => Z
+  | B0 (n') => (double_bin (normalize n'))
+  | B1 (n') => (incr (double_bin (normalize n')))
+  end.
+(* 0 1 0 0 1 0 0 Z *)
+(* 0 1 0 0 1 0 0 Z *)
 
+
+Check (normalize (B0 (B1 (B0 (B0 Z))))) = (normalize (B0 (B1 Z))).
+Check (normalize (B0 (B1 (B0 (B0 (B1 (B1 (B0 (B0 Z))))))))) =
+          (normalize (B0 (B1 (B0 (B0 (B1 (B1 Z))))))).
+Check (normalize (B0 (B1 (B1 (B0 Z))))) =
+          (normalize (B0 (B1 (B1 Z)))).
 (** It would be wise to do some [Example] proofs to check that your definition of
     [normalize] works the way you intend before you proceed. They won't be graded,
     but fill them in below. *)
@@ -909,8 +994,22 @@ Fixpoint normalize (b:bin) : bin
 
 Theorem bin_nat_bin : forall b, nat_to_bin (bin_to_nat b) = normalize b.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros b.
+  induction b as [| b' IHb'| b' IHb'].
+  { simpl. reflexivity. }
+  { simpl.
+    rewrite add_comm.
+    rewrite <- add_assoc.
+    simpl.
+    rewrite <- IHb'.
 
+    replace (nat_to_bin (double n)) with (double_bin (nat_to_bin n)).
+    { simpl. reflexivity. }
+    { reflexivity. }
+    (* replace (nat_to_bin (2 * n)) with (double_bin (nat_to_bin n)). *)
+    reflexivity.
+  { reflexivity. }
+Qed.
 (** [] *)
 
 (* 2026-08-24 09:55 *)
