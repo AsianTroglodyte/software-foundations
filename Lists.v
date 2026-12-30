@@ -411,8 +411,14 @@ Definition bag := natlist.
     Complete the following definitions for the functions [count],
     [sum], [add], and [member] for bags. *)
 
-Fixpoint count (v : nat) (s : bag) : nat
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+Fixpoint count (v : nat) (s : bag) : nat :=
+  match s with
+  | h :: bag' =>
+      if h =? v
+      then (S (count v bag'))
+      else (count v bag')
+  | nil => 0
+  end.
 
 (** All these proofs can be completed with [reflexivity]. *)
 
