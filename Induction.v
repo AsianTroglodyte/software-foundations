@@ -992,6 +992,7 @@ Check (normalize (B0 (B1 (B1 (B0 Z))))) =
     progress. We have one lemma for the [B0] case (which also makes
     use of [double_incr_bin]) and another for the [B1] case. *)
 
+(* Previous attempt:
 Theorem bin_nat_bin : forall b, nat_to_bin (bin_to_nat b) = normalize b.
 Proof.
   intros b.
@@ -1003,13 +1004,53 @@ Proof.
     simpl.
     rewrite <- IHb'.
 
-    replace (nat_to_bin (double n)) with (double_bin (nat_to_bin n)).
+    rewrite <- double_plus.
+    replace (nat_to_bin (double (bin_to_nat b'))) with
+      (double_bin (nat_to_bin (bin_to_nat b'))).
     { simpl. reflexivity. }
-    { reflexivity. }
-    (* replace (nat_to_bin (2 * n)) with (double_bin (nat_to_bin n)). *)
-    reflexivity.
+    { induction b' as [| b'' IHb''| b' IHb''].
+      { simpl. reflexivity. }
+      { rewrite -> IHb'.
+        simpl.
+        simpl. reflexivity. }
+      { simpl. reflexivity. }}
   { reflexivity. }
 Qed.
-(** [] *)
+*)
+
+Lemma nat_to_bin_double : forall n : nat,
+  nat_to_bin (double n) = double_bin (nat_to_bin n).
+Proof.
+  intros n.
+  induction n as [| n' IHn'].
+  { simpl. reflexivity. }
+  { simpl.
+    rewrite IHn'.
+    rewrite double_incr_bin.
+    reflexivity. }
+Qed.
+
+Theorem bin_nat_bin : forall b, nat_to_bin (bin_to_nat b) = normalize b.
+Proof.
+  intros b.
+  induction b as [| b' IHb' | b' IHb'].
+  { simpl. reflexivity. }
+  { simpl.
+    rewrite add_comm.
+    rewrite <- add_assoc.
+    simpl.
+    rewrite <- IHb'.
+    rewrite <- double_plus.
+    rewrite nat_to_bin_double.
+    reflexivity. }
+  { simpl.
+    rewrite add_comm.
+    rewrite <- add_assoc.
+    simpl.
+    rewrite <- IHb'.
+    rewrite <- double_plus.
+    rewrite nat_to_bin_double.
+    reflexivity. }
+Qed.
 
 (* 2026-08-24 09:55 *)
