@@ -1084,7 +1084,24 @@ Proof. simpl. reflexivity. Qed.
 Example test_eqblist4 :
   eqblist [1;2;3] [1;2;4;10] = false.
 Proof. simpl. reflexivity. Qed.
+
+Search nat (_ =? _).
+
+Theorem eqblist_refl : forall l:natlist,
+  true = eqblist l l.
+Proof.
+  simpl.
+  induction l as [| n l' IHl'].
+  { simpl. reflexivity. }
+  { simpl.
+    rewrite -> eqb_refl.
+    rewrite <- IHl'.
+    simpl.
+    reflexivity. }
+Qed.
+
 (** [] *)
+
 
 (* ================================================================= *)
 (** ** List Exercises, Part 2 *)
