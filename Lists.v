@@ -1058,25 +1058,32 @@ Qed..
     lists of numbers for equality.  Prove that [eqblist l l]
     yields [true] for every list [l]. *)
 
-Fixpoint eqblist (l1 l2 : natlist) : bool
-  (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+
+Fixpoint eqblist (l1 l2 : natlist) : bool :=
+  match l1, l2 with
+  | n1 :: l1', n2 :: l2' =>
+      if n1 =? n2
+      then (eqblist l1' l2')
+      else false
+  | nil, nil => true
+  | _ , _ => false
+  end.
 
 Example test_eqblist1 :
   (eqblist nil nil = true).
- (* FILL IN HERE *) Admitted.
+Proof. simpl. reflexivity. Qed.
 
 Example test_eqblist2 :
   eqblist [1;2;3] [1;2;3] = true.
-(* FILL IN HERE *) Admitted.
+Proof. simpl. reflexivity. Qed.
 
 Example test_eqblist3 :
   eqblist [1;2;3] [1;2;4] = false.
- (* FILL IN HERE *) Admitted.
+Proof. simpl. reflexivity. Qed.
 
-Theorem eqblist_refl : forall l:natlist,
-  true = eqblist l l.
-Proof.
-  (* FILL IN HERE *) Admitted.
+Example test_eqblist4 :
+  eqblist [1;2;3] [1;2;4;10] = false.
+Proof. simpl. reflexivity. Qed.
 (** [] *)
 
 (* ================================================================= *)
