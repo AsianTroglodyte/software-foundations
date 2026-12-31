@@ -417,7 +417,7 @@ Fixpoint count (v : nat) (s : bag) : nat :=
       if h =? v
       then (S (count v bag'))
       else (count v bag')
-  | nil => 0
+  | nil => O
   end.
 
 (** All these proofs can be completed with [reflexivity]. *)
@@ -496,11 +496,9 @@ Example test_remove_one1:
   count 5 (remove_one 5 [2;1;5;4;1]) = 0.
 Proof. simpl. reflexivity. Qed.
 
-
 Example test_remove_one2:
   count 5 (remove_one 5 [2;1;4;1]) = 0.
 Proof. simpl. reflexivity. Qed.
-
 
 Example test_remove_one3:
   count 4 (remove_one 5 [2;1;4;5;1;4]) = 2.
@@ -556,6 +554,20 @@ Proof. simpl. reflexivity. Qed.
 
     Adding a value to a bag should increase the value's count by one.
     State this as a theorem and prove it in Rocq. *)
+
+Theorem add_inc_count:
+  forall x: nat,
+  forall b: bag,
+    (count x (add x b)) = (count x b) + 1.
+Proof.
+  intros x b.
+  simpl.
+  rewrite eqb_refl.
+  rewrite add_comm.
+  simpl.
+  reflexivity.
+Qed.
+
 (*
 Theorem add_inc_count : ...
 Proof.
@@ -593,7 +605,7 @@ Proof.
   - (* l = nil *)
     reflexivity.
   - (* l = cons n l' *)
-    reflexivity.  Qed.
+    reflexivity. Qed.
 
 (** Here, the [nil] case works because we've chosen to define
     [tl nil = nil]. Notice that the [as] annotation on the [destruct]
@@ -650,6 +662,7 @@ Theorem app_assoc : forall l1 l2 l3 : natlist,
 Proof.
   intros l1 l2 l3. induction l1 as [| n l1' IHl1'].
   - (* l1 = nil *)
+    simpl.
     reflexivity.
   - (* l1 = cons n l1' *)
     simpl. rewrite -> IHl1'. reflexivity.  Qed.
@@ -961,22 +974,49 @@ Search (?x + ?y = ?y + ?x).
 
     More practice with lists: *)
 
+(* Search natlist (_ ++ _ = _ ++ _). *)
+
 Theorem app_nil_r : forall l : natlist,
   l ++ [] = l.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros l.
+  induction l as [| n l' IHl'].
+  { simpl. reflexivity. }
+  { simpl.
+    rewrite IHl'.
+    simpl. reflexivity. }
+Qed.
 
 Theorem rev_app_distr: forall l1 l2 : natlist,
   rev (l1 ++ l2) = rev l2 ++ rev l1.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros l1 l2.
+  induction l1 as [| n l' IHl'].
+  { simpl.
+    rewrite app_nil_r.
+    reflexivity. }
+  { simpl.
+    rewrite -> IHl'.
+    rewrite -> app_assoc.
+    reflexivity. }
+Qed.
 
 (** An _involution_ is a function that is its own inverse. That is,
     applying the function twice yield the original input. *)
 Theorem rev_involutive : forall l : natlist,
   rev (rev l) = l.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros l.
+  induction l as [| n l' IHl'].
+  { simpl.
+    reflexivity. }
+  { simpl.
+    rewrite rev_app_distr.
+    simpl.
+    rewrite IHl'.
+    reflexivity. }
+Qed.
+
 
 (** There is a short solution to the next one.  If you find yourself
     getting tangled up, step back and try to look for a simpler
