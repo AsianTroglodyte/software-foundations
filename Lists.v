@@ -1029,7 +1029,7 @@ Proof.
   rewrite -> app_assoc.
   rewrite -> app_assoc.
   reflexivity.
-Qed
+Qed.
 
 
 (** An exercise about your implementation of [nonzeros]: *)
@@ -1041,7 +1041,7 @@ Proof.
   simpl.
   induction l1 as [| n l1' IHl1'].
   { simpl. reflexivity. }
-  { induction n as [| n' IHn'].
+  { destruct n as [| n' IHn'].
     { simpl.
       rewrite IHl1'.
       reflexivity. }
@@ -1049,7 +1049,8 @@ Proof.
       rewrite IHl1'.
       reflexivity. }
    }
-Qed..
+Qed.
+
 (** [] *)
 
 (** **** Exercise: 2 stars, standard (eqblist)
@@ -1057,7 +1058,6 @@ Qed..
     Fill in the definition of [eqblist], which compares
     lists of numbers for equality.  Prove that [eqblist l l]
     yields [true] for every list [l]. *)
-
 
 Fixpoint eqblist (l1 l2 : natlist) : bool :=
   match l1, l2 with
@@ -1099,9 +1099,7 @@ Proof.
     simpl.
     reflexivity. }
 Qed.
-
 (** [] *)
-
 
 (* ================================================================= *)
 (** ** List Exercises, Part 2 *)
@@ -1115,6 +1113,7 @@ Theorem count_member_nonzero : forall (s : bag),
 Proof.
   intros s. simpl. reflexivity.
 Qed.
+
 (** [] *)
 
 (** The following lemma about [leb] might help you in the next
@@ -1142,6 +1141,7 @@ Proof.
     { simpl. rewrite IHn'. reflexivity. }
     { simpl. rewrite IHn'. reflexivity. } }
 Qed.
+
 (** [] *)
 
 (** **** Exercise: 3 stars, standard, optional (bag_count_sum)
@@ -1170,7 +1170,13 @@ Qed.
 Theorem involution_injective : forall (f : nat -> nat),
     (forall n : nat, n = f (f n)) -> (forall n1 n2 : nat, f n1 = f n2 -> n1 = n2).
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros f cond1 n1 n2 cond2.
+  rewrite -> cond1.
+  rewrite <- cond2.
+  rewrite <- cond1.
+  reflexivity.
+Qed.
+
 
 (** [] *)
 
@@ -1184,7 +1190,12 @@ Proof.
 Theorem rev_injective : forall (l1 l2 : natlist),
   rev l1 = rev l2 -> l1 = l2.
 Proof.
-  (* FILL IN HERE *) Admitted.
+  intros l1 l2 cond1.
+  rewrite <- rev_involutive.
+  rewrite <- cond1.
+  rewrite -> rev_involutive.
+  reflexivity.
+Qed.
 (** [] *)
 
 (* ################################################################# *)
