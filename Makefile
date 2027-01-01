@@ -14,3 +14,9 @@ Induction.vo: Induction.v
 
 InductionTest.vo: lf/InductionTest.v Induction.v
 	$(ROCQ) compile $(ROCQFLAGS) -o $@ $<
+
+Lists.vo: Lists.v
+	$(ROCQ) compile $(ROCQFLAGS) $<
+
+Lists.vo: lf/Lists.v Lists.v
+	$(ROCQ) compile $(ROCQFLAGS) -o $@ $<
