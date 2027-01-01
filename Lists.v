@@ -1279,6 +1279,8 @@ Definition hd_error (l : natlist) : natoption :=
   | n :: l' => Some n
   end.
 
+
+
 Example test_hd_error1 : hd_error [] = None.
 Proof. simpl. reflexivity. Qed.
 
@@ -1286,7 +1288,7 @@ Example test_hd_error2 : hd_error [1] = Some 1.
 Proof. simpl. reflexivity. Qed.
 
 Example test_hd_error3 : hd_error [5;6] = Some 5.
-Proof. simpl. reflexivity. Qed
+Proof. simpl. reflexivity. Qed.
 
 (** [] *)
 
@@ -1332,6 +1334,8 @@ Definition eqb_id (x1 x2 : id) :=
   match x1, x2 with
   | Id n1, Id n2 => n1 =? n2
   end.
+
+Search nat (_ =? _).
 
 (** **** Exercise: 1 star, standard (eqb_id_refl) *)
 Theorem eqb_id_refl : forall x, eqb_id x x = true.
@@ -1394,6 +1398,7 @@ Proof.
     rewrite eqb_id_refl.
     reflexivity. }
 Qed.
+
 (** [] *)
 
 (** **** Exercise: 1 star, standard (update_neq) *)
